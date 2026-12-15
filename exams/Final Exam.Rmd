@@ -1,0 +1,79 @@
+---
+title: "Final Exam"
+author: "Estefan A. Rivera López"
+date: "`r format(Sys.time(), '%Y-%b-%d, %I:%M %p')`"
+output:
+  prettydoc::html_pretty:
+    theme: cayman
+    highlight: github
+---
+
+```{r, message = FALSE, warning = FALSE}
+# install.packages("readxl")
+# install.packages("dplyr")
+# install.packages("lessR")
+# install.packages("RVAideMemoire")
+library(readxl)
+library(lessR)
+library(dplyr)
+library(RVAideMemoire)
+```
+# ANOVA
+```{r}
+insect <- read.csv("insect_richness.csv")
+head(insect)
+
+# Model 
+mod1 <- aov(Richness ~ urbanName, data = insect)
+summary(mod1)
+
+# Check Assumptions
+plot(mod1)
+
+shapiro.test(residuals(mod1))
+bartlett.test(Richness ~ urbanName, data = insect)
+
+summary.lm(mod1)$r.squared
+
+post_insect <- TukeyHSD(mod1)
+post_insect
+```
+- To evaluate whether insect richness differed among land-use categories, a one-way ANOVA was conducted using insect richness as the response variable and land-use type as the explanatory variable. Model assumptions were assessed using diagnostic plots, a Shapiro-Wilk test of residual normality, and Bartlett’s test for homogeneity of variances. The analysis revealed a significant effect of land-use type on insect richness, F(3, 236) = 4.898, p = 0.00254. Tukey’s post hoc comparisons indicated that natural areas had significantly greater insect richness than both dense forests and developed areas, the remaining pairwise comparisons were not statistically significant. These results suggest that land-use practices influence insect diversity and that natural habitats may provide environmental conditions that support greater insect richness than more modified landscapes.
+
+# t - test
+```{r}
+lizards <- read.csv("HornedLizards.csv")
+head(lizards)
+
+byf.shapiro(squamosalHornLength ~ Survival, data = lizards) # Killed: p-value: 0.0648207 ; living: p-value: 0.0002234
+
+var.test(squamosalHornLength ~ Survival, data = lizards) # p-value 0.7859
+
+wilcox.test(squamosalHornLength ~ Survival, data = lizards,
+       alternative = c("two.sided"),
+       mu = 0, 
+       # paired = FALSE,
+       var.equal = TRUE,
+       conf.level = 0.95)
+```
+- We investigated whether predation by loggerhead shrikes influences horn length in flat-tailed horned lizards. To evaluate whether squamosal horn length differed between living and predated lizards, a Wilcoxon rank-sum test was performed. This non-parametric test was selected because the normality assumption was violated for the living group according to the Normality (Shapiro) test (p = 0.0002234), although homogeneity of variances was satisfied (p = 0.7859). The Wilcoxon rank-sum test revealed a significant difference in squamosal horn length between living and predated lizards (W = 1181.5, p = 2.37e-5). These results suggest that predation by loggerhead shrikes is associated with differences in horn length, indicating that horn length may influence the survival of these lizards.
+
+# Correlation
+```{r}
+fish <- read.csv("fish_guppies.csv")
+head(fish)
+
+shapiro.test(fish$fatherOrnamentation) # W = 0.94899, p-value = 0.09717
+shapiro.test(fish$sonAttractiveness) # W = 0.97364, p-value = 0.5329
+
+fish_cor <- cor.test(fish$fatherOrnamentation, 
+         fish$sonAttractiveness, 
+         method = "pearson", 
+         exact = FALSE)
+fish_cor
+
+rho <- fish_cor$estimate
+R_squared <- rho^2
+R_squared # 0.377124 
+```
+- We set out to determine if there was a relationship between the male sexual attractiveness and the survival of offspring. Using a Shapiro-Wilks test we determined that both of the groups were normally distributed and because of this, we later performed a correlation test using Pearson's method. This identified that there is a strong correlation between these two factors (rho(34) = 0.6141043, p-value = 6.784e-05, r^2 = 0.377124). 

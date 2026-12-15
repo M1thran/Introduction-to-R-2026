@@ -33,3 +33,4 @@ output:
 
 # Exams
 ## [Exam 1](exams/Exam-1.html)
+## [Final Exam](exams/Final-Exam.html)
